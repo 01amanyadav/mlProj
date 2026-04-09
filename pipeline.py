@@ -33,7 +33,7 @@ st.markdown("""
     --surface: #FFFFFF;
     --surface-soft: #F3F4F6;
     --text: #111827;
-    --muted: #6B7280;
+    --muted: #4B5563;
     --border: #E5E7EB;
     --primary: #4F46E5;
     --secondary: #06B6D4;
@@ -97,14 +97,15 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; color: var(--text
 }
 .control-title {
     font-size: 0.86rem;
-    color: var(--muted);
+    color: #374151;
     font-weight: 500;
     margin-bottom: 8px;
 }
 .layout-note {
     font-size: 0.82rem;
-    color: var(--muted);
+    color: #4B5563;
     margin-top: 4px;
+    line-height: 1.35;
 }
 
 .stTabs [data-baseweb="tab-list"] {
@@ -120,7 +121,7 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; color: var(--text
     border-radius: 10px;
     padding: 9px 14px;
     background: transparent;
-    color: var(--muted);
+    color: #374151;
     font-weight: 600;
     font-size: 13px;
     white-space: nowrap;
@@ -133,6 +134,10 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; color: var(--text
     border-color: #c7d2fe !important;
 }
 .stTabs [data-baseweb="tab-highlight"] { display: none; }
+.stTabs [data-baseweb="tab"]:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+}
 
 .glass-card {
     background: var(--surface);
@@ -232,6 +237,19 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; color: var(--text
     background: var(--surface) !important;
     border-color: var(--border) !important;
 }
+.stFileUploader label, .stFileUploader small, .stRadio label, .stRadio p {
+    color: #111827 !important;
+}
+div[role="radiogroup"] label span {
+    color: #111827 !important;
+    font-weight: 500 !important;
+}
+.stMarkdown, .stMarkdown p {
+    color: #111827;
+}
+.stAlert p {
+    color: inherit !important;
+}
 .stSelectbox > div:focus-within, .stMultiSelect > div:focus-within, .stTextInput > div > div:focus-within, .stNumberInput > div > div:focus-within {
     border-color: #a5b4fc !important;
     box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15) !important;
@@ -255,6 +273,14 @@ h1, h2, h3, h4 { color: var(--text) !important; }
 .footer-links { display: flex; gap: 12px; }
 .footer-links a { color: var(--muted); text-decoration: none; }
 .footer-links a:hover { color: var(--primary); }
+
+@media (max-width: 980px) {
+    .top-nav { padding: 10px 12px; gap: 8px; }
+    .nav-links { gap: 6px; }
+    .problem-hero { padding: 18px; }
+    .hero-title { font-size: 1.55rem; }
+    .hero-sub { font-size: 0.9rem; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -289,7 +315,7 @@ ctl1, ctl2, ctl3 = st.columns([1.2, 1.6, 1.2])
 with ctl1:
     st.markdown('<div class="control-title">Problem setup</div>', unsafe_allow_html=True)
     problem_type = st.radio(
-        "Problem Type",
+        "Choose problem type",
         ["Classification", "Regression"],
         help="Choose the type of ML problem to solve",
         horizontal=True
@@ -297,11 +323,11 @@ with ctl1:
     st.session_state["problem_type"] = problem_type
 with ctl2:
     st.markdown('<div class="control-title">Dataset</div>', unsafe_allow_html=True)
-    uploaded_file = st.file_uploader("Upload CSV Dataset", type=["csv"], label_visibility="collapsed")
-    st.markdown('<div class="layout-note">Use clean tabular CSV data for best results.</div>', unsafe_allow_html=True)
+    uploaded_file = st.file_uploader("Upload CSV dataset", type=["csv"], label_visibility="collapsed")
+    st.markdown('<div class="layout-note">Upload a CSV file with one row per record and one column per feature.</div>', unsafe_allow_html=True)
 with ctl3:
-    st.markdown('<div class="control-title">Workflow</div>', unsafe_allow_html=True)
-    st.markdown('<div class="layout-note">Follow tabs from left to right for a smooth pipeline run.</div>',
+    st.markdown('<div class="control-title">How to use</div>', unsafe_allow_html=True)
+    st.markdown('<div class="layout-note">Move through tabs from left to right to complete the full workflow.</div>',
                 unsafe_allow_html=True)
 st.markdown('</div>', unsafe_allow_html=True)
 
@@ -315,7 +341,7 @@ if uploaded_file:
         for k in ["split_done", "model_trained", "results", "selected_features", "final_features"]:
             st.session_state.pop(k, None)
     st.markdown(
-        f'<div class="success-box">Dataset loaded: <b>{uploaded_file.name}</b> · '
+        f'<div class="success-box">Dataset loaded successfully: <b>{uploaded_file.name}</b> · '
         f'{raw.shape[0]} rows × {raw.shape[1]} columns</div>',
         unsafe_allow_html=True
     )
@@ -341,7 +367,7 @@ st.markdown("""
 st.markdown("""
 <div class="problem-hero">
   <div class="hero-title">VizML</div>
-  <div class="hero-sub">Modern ML workflow dashboard with clean visuals, guided steps, and production-ready UX.</div>
+  <div class="hero-sub">Build, evaluate, and improve machine learning models through a clear step-by-step interface.</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -349,22 +375,22 @@ st.markdown("""
 #  HORIZONTAL TABS
 # ─────────────────────────────────────────
 tabs = st.tabs([
-    "📥 Data & PCA",
-    "🔍 EDA",
-    "🛠️ Engineering",
-    "🎯 Feature Selection",
-    "✂️ Data Split",
-    "🤖 Model Select",
-    "🏋️ Training & KFold",
-    "📊 Performance",
-    "⚙️ Hyper-Tuning"
+    "Data & PCA",
+    "EDA",
+    "Data Engineering",
+    "Feature Selection",
+    "Train/Test Split",
+    "Model Selection",
+    "Training & K-Fold",
+    "Performance",
+    "Hyperparameter Tuning"
 ])
 
 # Guard: no data uploaded
 if "df" not in st.session_state:
     for tab in tabs:
         with tab:
-            st.markdown('<div class="info-box">📂 Please upload a CSV dataset in the sidebar to begin.</div>',
+            st.markdown('<div class="info-box">Please upload a CSV dataset from the top control panel to begin.</div>',
                         unsafe_allow_html=True)
     st.stop()
 
@@ -375,18 +401,18 @@ problem_type = st.session_state.get("problem_type", "Classification")
 #  TAB 1 — DATA INPUT & PCA
 # ═══════════════════════════════════════════════
 with tabs[0]:
-    section("Data Input & Geometric Shape (PCA)", step=1)
+    section("Data Setup and PCA View", step=1)
 
     col_a, col_b = st.columns([1, 2])
     with col_a:
         st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-        target_col = st.selectbox("🎯 Select Target Variable", df.columns.tolist(),
+        target_col = st.selectbox("Select target column", df.columns.tolist(),
                                    index=len(df.columns)-1)
         st.session_state["target_col"] = target_col
 
         num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
         feats_available = [c for c in num_cols if c != target_col]
-        selected_features = st.multiselect("📌 Features for PCA", feats_available,
+        selected_features = st.multiselect("Select features for PCA", feats_available,
                                             default=feats_available[:min(8, len(feats_available))])
         st.session_state["selected_features"] = selected_features
 
@@ -435,7 +461,7 @@ with tabs[0]:
                                           color_discrete_sequence=px.colors.qualitative.Vivid)
                     st.plotly_chart(dark_fig(fig3), use_container_width=True)
 
-    st.markdown("### 📋 Data Preview")
+    st.markdown("### Data preview")
     st.dataframe(df.head(10), use_container_width=True)
 
 # ═══════════════════════════════════════════════
@@ -513,14 +539,14 @@ with tabs[2]:
     num_cols_eng = df_eng.select_dtypes(include=[np.number]).columns.tolist()
 
     # ── Imputation ──
-    st.markdown("### 1️⃣ Handle Missing Values")
+    st.markdown("### 1) Handle missing values")
     col_imp1, col_imp2 = st.columns([2, 1])
     with col_imp1:
         cols_to_impute = st.multiselect("Select columns to impute:", num_cols_eng, key="imp_cols")
         imp_method = st.selectbox("Imputation method:", ["Mean", "Median", "Mode"], key="imp_method")
     with col_imp2:
         st.markdown('<div style="height:28px"></div>', unsafe_allow_html=True)
-        if st.button("✅ Apply Imputation", use_container_width=True):
+        if st.button("Apply imputation", use_container_width=True):
             for col in cols_to_impute:
                 if imp_method == "Mean":
                     val = df_eng[col].mean()
@@ -536,7 +562,7 @@ with tabs[2]:
     st.divider()
 
     # ── Outlier Detection ──
-    st.markdown("### 2️⃣ Outlier Detection")
+    st.markdown("### 2) Outlier detection")
     col_o1, col_o2 = st.columns([2, 1])
     with col_o1:
         outlier_method = st.selectbox("Detection Method:",
@@ -546,7 +572,7 @@ with tabs[2]:
                                            default=num_cols_eng[:min(4, len(num_cols_eng))],
                                            key="outlier_feats")
     with col_o2:
-        detect_btn = st.button("🔍 Detect Outliers", use_container_width=True)
+        detect_btn = st.button("Detect outliers", use_container_width=True)
 
     if detect_btn and outlier_features:
         X_out = df_eng[outlier_features].dropna()
@@ -593,7 +619,7 @@ with tabs[2]:
             st.plotly_chart(dark_fig(fig_out), use_container_width=True)
 
     if "outlier_indices" in st.session_state and len(st.session_state["outlier_indices"]) > 0:
-        st.markdown("#### 🗑️ Remove Detected Outliers")
+        st.markdown("#### Remove detected outliers")
         col_r1, col_r2 = st.columns([2,1])
         with col_r1:
             st.dataframe(st.session_state["df"].iloc[st.session_state["outlier_indices"]].head(20),
@@ -603,7 +629,7 @@ with tabs[2]:
                         f'{len(st.session_state["outlier_indices"])}</div>'
                         f'<div class="metric-label">Outlier Rows</div></div>',
                         unsafe_allow_html=True)
-            if st.button("🗑️ Remove Outliers", use_container_width=True, type="primary"):
+            if st.button("Remove outliers", use_container_width=True, type="primary"):
                 clean_df = st.session_state["df"].drop(
                     index=st.session_state["outlier_indices"], errors="ignore"
                 ).reset_index(drop=True)
@@ -623,7 +649,7 @@ with tabs[3]:
     X_fs = num_fs.drop(columns=[target_col], errors="ignore").dropna()
     y_fs = df_fs.loc[X_fs.index, target_col]
 
-    fs_method = st.radio("🔬 Selection Method:",
+    fs_method = st.radio("Feature selection method:",
                           ["All Features", "Variance Threshold", "Correlation Filter", "Information Gain"],
                           horizontal=True)
 
@@ -733,7 +759,7 @@ with tabs[4]:
                         f'<div class="metric-label">{label}</div></div>', unsafe_allow_html=True)
 
     if problem_type == "Classification":
-        st.markdown("#### 📊 Class Distribution")
+        st.markdown("#### Class distribution")
         dist_df = pd.DataFrame({"Split":["Train"]*len(y_train)+["Test"]*len(y_test),
                                  "Class": list(y_train.astype(str))+list(y_test.astype(str))})
         fig_cls = px.histogram(dist_df, x="Class", color="Split", barmode="group",
@@ -758,7 +784,7 @@ with tabs[5]:
     col_m1, col_m2 = st.columns([1, 1])
     with col_m1:
         st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-        model_name = st.selectbox("🤖 Select Model:", model_options)
+        model_name = st.selectbox("Select model:", model_options)
         st.session_state["model_name"] = model_name
 
         model_info = {
@@ -779,7 +805,7 @@ with tabs[5]:
 
     with col_m2:
         # Model comparison cards
-        st.markdown("#### 📊 Model Characteristics")
+        st.markdown("#### Model characteristics")
         chars = {
             "Random Forest":       {"Accuracy": 9, "Speed": 6, "Interpretability": 5},
             "Logistic Regression": {"Accuracy": 6, "Speed": 9, "Interpretability": 9},
@@ -816,12 +842,12 @@ with tabs[6]:
 
         with col_t1:
             st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-            k_folds = st.slider("🔁 Number of Folds (K):", 2, 15, 5)
+            k_folds = st.slider("Number of folds (K):", 2, 15, 5)
             model_name = st.session_state.get("model_name", model_options[0])
             st.markdown(f"**Model:** `{model_name}`")
             st.markdown(f"**Problem:** `{problem_type}`")
             st.markdown('</div>', unsafe_allow_html=True)
-            train_btn = st.button("🚀 Train Model", use_container_width=True, type="primary")
+            train_btn = st.button("Train model", use_container_width=True, type="primary")
 
         if train_btn:
             X_tr = st.session_state["X_train"]
@@ -942,7 +968,7 @@ with tabs[7]:
 
             # Overfitting check
             gap = train_acc - test_acc
-            st.markdown("#### 🔎 Overfitting / Underfitting Diagnosis")
+            st.markdown("#### Fit diagnosis")
             if train_acc < 0.6:
                 st.markdown('<div class="warn-box">🔴 <b>Underfitting</b>: Model is too simple or data insufficient.</div>',
                             unsafe_allow_html=True)
@@ -1014,7 +1040,7 @@ with tabs[7]:
                                 f'<div class="metric-label">{label}</div></div>', unsafe_allow_html=True)
 
             gap = train_r2 - test_r2
-            st.markdown("#### 🔎 Overfitting / Underfitting Diagnosis")
+            st.markdown("#### Fit diagnosis")
             if test_r2 < 0.4:
                 st.markdown('<div class="warn-box">🔴 <b>Underfitting</b>: Low R². Model may be too simple.</div>',
                             unsafe_allow_html=True)
@@ -1063,11 +1089,11 @@ with tabs[8]:
         col_ht1, col_ht2 = st.columns([1, 2])
         with col_ht1:
             st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-            search_method = st.radio("🔬 Search Method:", ["Grid Search", "Random Search"])
+            search_method = st.radio("Search method:", ["Grid Search", "Random Search"])
             n_iter_rs = st.slider("Iterations (Random Search):", 5, 50, 10) \
                          if search_method == "Random Search" else None
             cv_ht = st.slider("CV Folds for Tuning:", 2, 10, 3)
-            tune_btn = st.button("⚙️ Run Tuning", use_container_width=True, type="primary")
+            tune_btn = st.button("Run tuning", use_container_width=True, type="primary")
             st.markdown('</div>', unsafe_allow_html=True)
 
         # Build param grids per model
